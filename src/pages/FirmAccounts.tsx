@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Eye, EyeOff, ArrowLeft, FileText, ArrowRightLeft, ChevronUp, ChevronDown, Menu, Banknote } from 'lucide-react';
+import { Plus, Eye, EyeOff, ArrowLeft, FileText, ArrowRightLeft, ChevronUp, ChevronDown, Menu, Banknote, Search, ShoppingCart } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { AddFirmAccountDialog } from '@/components/AddFirmAccountDialog';
 import { TransferBetweenAccountsDialog } from '@/components/TransferBetweenAccountsDialog';
 import { AddChequeDialog } from '@/components/AddChequeDialog';
+import { AddPurchaseBillDialog } from '@/components/AddPurchaseBillDialog';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -32,8 +34,11 @@ export default function FirmAccounts() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [showReceiveChequeDialog, setShowReceiveChequeDialog] = useState(false);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState<{ id: string; name: string } | null>(null);
+  const [purchaseAccount, setPurchaseAccount] = useState<{ id: string; name: string; balance: number } | null>(null);
   const [activeTab, setActiveTab] = useState('active');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchAccounts();
@@ -151,8 +156,24 @@ export default function FirmAccounts() {
     setShowTransferDialog(true);
   };
 
-  const activeAccounts = accounts.filter(a => a.is_active);
-  const inactiveAccounts = accounts.filter(a => !a.is_active);
+  const handlePurchaseBill = (account: FirmAccount) => {
+    setPurchaseAccount({ id: account.id, name: account.account_name, balance: account.current_balance });
+    setShowPurchaseDialog(true);
+  };
+
+  const matchesSearch = (account: FirmAccount) => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      account.account_name.toLowerCase().includes(query) ||
+      account.account_type.toLowerCase().includes(query) ||
+      (account.bank_name || '').toLowerCase().includes(query) ||
+      (account.account_number || '').toLowerCase().includes(query)
+    );
+  };
+
+  const activeAccounts = accounts.filter(a => a.is_active && matchesSearch(a));
+  const inactiveAccounts = accounts.filter(a => !a.is_active && matchesSearch(a));
 
   const renderAccountCard = (account: FirmAccount, index: number, list: FirmAccount[]) => (
     <Card key={account.id} className={!account.is_active ? 'opacity-60' : ''}>
@@ -236,6 +257,17 @@ export default function FirmAccounts() {
               Transfer
             </Button>
           </div>
+          {account.is_active && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full mt-2"
+              onClick={() => handlePurchaseBill(account)}
+            >
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Purchase Bill Entry
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
@@ -272,6 +304,15 @@ export default function FirmAccounts() {
                   <Plus className="h-4 w-4 mr-2" />
                   Add Account
                 </Button>
+              </div>
+              <div className="relative mt-3 max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search accounts by name, bank, or account number..."
+                  className="pl-9"
+                />
               </div>
             </div>
 
@@ -340,6 +381,17 @@ export default function FirmAccounts() {
               type="received"
               onSuccess={fetchAccounts}
             />
+
+            {purchaseAccount && (
+              <AddPurchaseBillDialog
+                open={showPurchaseDialog}
+                onOpenChange={setShowPurchaseDialog}
+                accountId={purchaseAccount.id}
+                accountName={purchaseAccount.name}
+                currentBalance={purchaseAccount.balance}
+                onPurchaseAdded={fetchAccounts}
+              />
+            )}
 
           </div>
         </main>

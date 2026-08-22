@@ -134,7 +134,8 @@ export default function FirmAccountTransactionTypeDetails() {
       gst_tax_payment: 'GST Tax Payment',
       income_tax_payment: 'Income Tax Payment',
       paid_to_ca: 'Paid To CA',
-      paid_to_supplier: 'Paid To Supplier'
+      paid_to_supplier: 'Paid To Supplier',
+      purchase_bill: 'Purchase Bill'
     };
     
     if (labels[type]) return labels[type];
