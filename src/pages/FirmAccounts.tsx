@@ -156,8 +156,24 @@ export default function FirmAccounts() {
     setShowTransferDialog(true);
   };
 
-  const activeAccounts = accounts.filter(a => a.is_active);
-  const inactiveAccounts = accounts.filter(a => !a.is_active);
+  const handlePurchaseBill = (account: FirmAccount) => {
+    setPurchaseAccount({ id: account.id, name: account.account_name, balance: account.current_balance });
+    setShowPurchaseDialog(true);
+  };
+
+  const matchesSearch = (account: FirmAccount) => {
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return true;
+    return (
+      account.account_name.toLowerCase().includes(query) ||
+      account.account_type.toLowerCase().includes(query) ||
+      (account.bank_name || '').toLowerCase().includes(query) ||
+      (account.account_number || '').toLowerCase().includes(query)
+    );
+  };
+
+  const activeAccounts = accounts.filter(a => a.is_active && matchesSearch(a));
+  const inactiveAccounts = accounts.filter(a => !a.is_active && matchesSearch(a));
 
   const renderAccountCard = (account: FirmAccount, index: number, list: FirmAccount[]) => (
     <Card key={account.id} className={!account.is_active ? 'opacity-60' : ''}>
@@ -241,6 +257,17 @@ export default function FirmAccounts() {
               Transfer
             </Button>
           </div>
+          {account.is_active && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full mt-2"
+              onClick={() => handlePurchaseBill(account)}
+            >
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Purchase Bill Entry
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
