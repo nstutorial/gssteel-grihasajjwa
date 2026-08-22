@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Eye, EyeOff, ArrowLeft, FileText, ArrowRightLeft, ChevronUp, ChevronDown, Menu, Banknote } from 'lucide-react';
+import { Plus, Eye, EyeOff, ArrowLeft, FileText, ArrowRightLeft, ChevronUp, ChevronDown, Menu, Banknote, Search, ShoppingCart } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { AddFirmAccountDialog } from '@/components/AddFirmAccountDialog';
 import { TransferBetweenAccountsDialog } from '@/components/TransferBetweenAccountsDialog';
 import { AddChequeDialog } from '@/components/AddChequeDialog';
+import { AddPurchaseBillDialog } from '@/components/AddPurchaseBillDialog';
 import { useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -32,8 +34,11 @@ export default function FirmAccounts() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showTransferDialog, setShowTransferDialog] = useState(false);
   const [showReceiveChequeDialog, setShowReceiveChequeDialog] = useState(false);
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedAccount, setSelectedAccount] = useState<{ id: string; name: string } | null>(null);
+  const [purchaseAccount, setPurchaseAccount] = useState<{ id: string; name: string; balance: number } | null>(null);
   const [activeTab, setActiveTab] = useState('active');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     fetchAccounts();
