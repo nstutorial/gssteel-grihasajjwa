@@ -111,7 +111,8 @@ export function FirmAccountStatement({
       income_tax_payment: 'Income Tax Payment',
       paid_to_ca: 'Paid To CA',
       paid_to_supplier: 'Paid To Supplier',
-      refund: 'Refund'
+      refund: 'Refund',
+      purchase_bill: 'Purchase Bill'
     };
     
     // If it's a known type, return the label

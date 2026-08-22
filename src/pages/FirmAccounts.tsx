@@ -305,6 +305,15 @@ export default function FirmAccounts() {
                   Add Account
                 </Button>
               </div>
+              <div className="relative mt-3 max-w-md">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search accounts by name, bank, or account number..."
+                  className="pl-9"
+                />
+              </div>
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -372,6 +381,17 @@ export default function FirmAccounts() {
               type="received"
               onSuccess={fetchAccounts}
             />
+
+            {purchaseAccount && (
+              <AddPurchaseBillDialog
+                open={showPurchaseDialog}
+                onOpenChange={setShowPurchaseDialog}
+                accountId={purchaseAccount.id}
+                accountName={purchaseAccount.name}
+                currentBalance={purchaseAccount.balance}
+                onPurchaseAdded={fetchAccounts}
+              />
+            )}
 
           </div>
         </main>
