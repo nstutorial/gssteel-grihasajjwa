@@ -3,13 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Edit, Trash2, Send, Download, FileSpreadsheet, Search, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Send, Download, FileSpreadsheet, Search, ChevronLeft, ChevronRight, Plus, ShoppingCart } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { useControl } from '@/contexts/ControlContext';
 import { EditFirmTransactionDialog } from '@/components/EditFirmTransactionDialog';
 import { SendMoneyDialog } from '@/components/SendMoneyDialog';
+import { AddPurchaseBillDialog } from '@/components/AddPurchaseBillDialog';
 import { Input } from '@/components/ui/input';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -49,6 +50,7 @@ export default function FirmAccountDetails() {
   const [loading, setLoading] = useState(true);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [sendMoneyDialogOpen, setSendMoneyDialogOpen] = useState(false);
+  const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -515,6 +517,10 @@ export default function FirmAccountDetails() {
     <Button variant="outline" onClick={() => navigate('/transaction-types')}>
       <Plus className="h-4 w-4 mr-2" />
       Manage Types
+    </Button>
+    <Button variant="outline" onClick={() => setPurchaseDialogOpen(true)}>
+      <ShoppingCart className="h-4 w-4 mr-2" />
+      Purchase Bill Entry
     </Button>
     <Button onClick={() => setSendMoneyDialogOpen(true)}>
       <Send className="h-4 w-4 mr-2" />
